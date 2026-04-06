@@ -11,3 +11,6 @@ export * from './design-tokens/colors.js';
 export * from './design-tokens/typography.js';
 export * from './design-tokens/spacing.js';
 export * from './design-tokens/shadows.js';
+export * from './design-tokens/components.js';
+export * from './config/environments.js';
+export * from './api-client.js';

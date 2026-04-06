@@ -11,12 +11,12 @@ const ModalFooter = ({ remainingPrompts, showLine, upgradePlan, currentQuestion,
 		<footer className="modal-footer" {...(showLine && { style: { borderTop: "1px solid var(--primary-medium)", marginTop: "16px" } })}>
 			<div className="prompts-remaining">
 				{remainingPrompts === null ? (
-					<span>Loading...</span>
+					<span>Loading remaining prompts...</span>
 				) : remainingPrompts === 0 ? (
-					<span>No suggestions remaining</span>
+					<span>No free prompts remaining</span>
 				) : (
 					<span>
-						{(screen == 'question' && currentQuestion == 1) ? remainingPrompts - 1 : remainingPrompts} suggestion{remainingPrompts !== 1 ? "s" : ""} remaining
+						{(screen == 'question' && currentQuestion == 1) ? remainingPrompts - 1 : remainingPrompts} free prompt{remainingPrompts !== 1 ? "s" : ""} remaining
 					</span>
 				)}
 			</div>

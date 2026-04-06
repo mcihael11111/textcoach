@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import * as api from '../services/api';
+import { api } from '../services/api';
 
 export function useApi(userId: string | null) {
   const [loading, setLoading] = useState(false);
@@ -10,7 +10,7 @@ export function useApi(userId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      return await api.quickSuggest(conversation, userId, platform);
+      return await api.quickSuggest({ conversation, userId, platform });
     } catch (e: any) {
       setError(e.message);
       throw e;
@@ -24,7 +24,7 @@ export function useApi(userId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      return await api.startCoach(conversation, userId, platform);
+      return await api.startCoach({ conversation, userId, platform });
     } catch (e: any) {
       setError(e.message);
       throw e;
@@ -38,7 +38,7 @@ export function useApi(userId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      return await api.submitAnswer(conversationId, answer, userId);
+      return await api.submitAnswer({ conversationId, answer, userId });
     } catch (e: any) {
       setError(e.message);
       throw e;
@@ -50,7 +50,7 @@ export function useApi(userId: string | null) {
   const undoAnswer = useCallback(async (conversationId: string) => {
     setLoading(true);
     try {
-      return await api.undoAnswer(conversationId);
+      return await api.undoAnswer({ conversationId });
     } finally {
       setLoading(false);
     }

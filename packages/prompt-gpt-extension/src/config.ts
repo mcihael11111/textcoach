@@ -5,7 +5,7 @@ const ENV = import.meta.env.VITE_ENV || 'production';
 
 const config = {
   development: {
-    API_URL: 'http://localhost:3000',
+    API_URL: 'https://prompt-improver-o1ap.onrender.com',
     SUPABASE_URL: 'https://zzgwxsptkfutxuucvolw.supabase.co',
     SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp6Z3d4c3B0a2Z1dHh1dWN2b2x3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4NTc2NTMsImV4cCI6MjA3NDQzMzY1M30.Uh_mp0Dk_csD3l--0_J1JNnXCYRioDIco9hQvUcrAg4',
     STRIPE_MANAGE_SUBSCRIPTION_LINK: 'https://billing.stripe.com/p/login/test_28E8wIgag8dB9mxeo39ws00?prefilled_email=',
@@ -16,7 +16,7 @@ const config = {
     FAQ_URL: 'https://www.promptgpt.com.au/faq',
   },
   production: {
-    API_URL: 'https://prompt-improver-1.onrender.com',
+    API_URL: 'https://prompt-improver-eu1y.onrender.com',
     SUPABASE_URL: 'https://yrjxpchquyzqyypixxgu.supabase.co',
     SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlyanhwY2hxdXl6cXl5cGl4eGd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI2Mzk3MzMsImV4cCI6MjA3ODIxNTczM30.PmSmjP2uVEyABRUkoAnTnuDexXfCZ8FBXt4vI1_KWFQ',
     STRIPE_MANAGE_SUBSCRIPTION_LINK: 'https://billing.stripe.com/p/login/8x25kD6uJ4Un1FG1vQgfu00?prefilled_email=',

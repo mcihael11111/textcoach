@@ -5,17 +5,11 @@ import { SignInScreen } from '../screens/SignInScreen';
 
 const Stack = createNativeStackNavigator();
 
-interface Props {
-  onSignIn: () => void;
-}
-
-export function AuthNavigator({ onSignIn }: Props) {
+export function AuthNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-      <Stack.Screen name="SignIn">
-        {(props) => <SignInScreen {...props} onSignIn={onSignIn} />}
-      </Stack.Screen>
+      <Stack.Screen name="SignIn" component={SignInScreen} />
     </Stack.Navigator>
   );
 }

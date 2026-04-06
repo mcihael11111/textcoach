@@ -15,8 +15,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.textcoach.app",
+      "buildNumber": "1",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "TextCoach needs access to your photos to analyse conversation screenshots."
+        "NSPhotoLibraryUsageDescription": "TextCoach needs access to your photos to analyse conversation screenshots.",
+        "NSCameraUsageDescription": "TextCoach uses the camera to photograph conversations for analysis.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -24,11 +27,25 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#7616d0"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-apple-authentication",
       "expo-image-picker"
-    ]
+    ],
+    "updates": {
+      "url": "https://u.expo.dev/ea608404-d968-49de-9568-e4bfcb3227c5"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ea608404-d968-49de-9568-e4bfcb3227c5"
+      }
+    }
   }
 }

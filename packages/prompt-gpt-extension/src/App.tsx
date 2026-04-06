@@ -18,9 +18,6 @@ function App() {
 	const [manualPrompt, setManualPrompt] = useState("");
 	const [questionData, setQuestionData] = useState(null);
 	const [improvedPrompt, setImprovedPrompt] = useState(null);
-	const [suggestions, setSuggestions] = useState<any[]>([]);
-	const [dynamics, setDynamics] = useState<any>(null);
-	const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0);
 	const [conversationId, setConversationId] = useState(null);
 	const [currentQuestion, setCurrentQuestion] = useState(0);
 	const [remainingPrompts, setRemainingPrompts] = useState(null);
@@ -259,17 +256,7 @@ function App() {
 
 			const data = await sendMessageToBackground("FETCH_INITIAL_QUESTION", { prompt });
 
-			if (data.question) {
-				// New unwrapped format from TextCoach backend
-				setQuestionData({ question: data.question, questionType: data.questionType, options: data.options, minTitle: data.minTitle, maxTitle: data.maxTitle, minSubtitle: data.minSubtitle, maxSubtitle: data.maxSubtitle, min: data.min, max: data.max, unit: data.unit });
-				setConversationId(data.conversationId);
-				setCurrentQuestion(1);
-
-				if (hasRequestedGuidedRefinementRef.current) {
-					setScreenWithHistory("question");
-				}
-			} else if (data.type === "question") {
-				// Fallback: old wrapped format
+			if (data.type === "question") {
 				setQuestionData(data.content);
 				setConversationId(data.conversationId);
 				setCurrentQuestion(1);
@@ -278,7 +265,7 @@ function App() {
 					setScreenWithHistory("question");
 				}
 			} else {
-				throw new Error("Received invalid data structure from API: " + JSON.stringify(data).substring(0, 200));
+				throw new Error("Received invalid data structure from API");
 			}
 		} catch (e: any) {
 			if (e.errorType && e.errorType === "limit_reached") {
@@ -310,34 +297,19 @@ function App() {
 				currentQuestion: currentQuestion.toString(),
 			});
 
-			if (plan !== "pro" && typeof data.remaining !== "undefined") {
-				setRemainingPrompts(data.remaining);
+			if (plan !== "pro" && typeof data.remainingPrompts !== "undefined") {
+				setRemainingPrompts(data.remainingPrompts);
 			}
 
-			// Handle unwrapped format from new TextCoach backend
-			if (data.done === false && data.question) {
-				setSuggestions([]);
-				setDynamics(null);
-				setQuestionData({ question: data.question, questionType: data.questionType, options: data.options, minTitle: data.minTitle, maxTitle: data.maxTitle, minSubtitle: data.minSubtitle, maxSubtitle: data.maxSubtitle, min: data.min, max: data.max, unit: data.unit });
-				setCurrentQuestion((prev) => prev + 1);
-			} else if (data.done === true && data.suggestions) {
-				setQuestionData(null);
-				setSuggestions(data.suggestions);
-				setDynamics(data.dynamics || null);
-				const recIdx = data.suggestions.findIndex((s: any) => s.recommended);
-				setSelectedSuggestionIndex(recIdx >= 0 ? recIdx : 0);
-				setImprovedPrompt(data.suggestions[recIdx >= 0 ? recIdx : 0]?.text || '');
-				setScreenWithHistory("result");
-			// Fallback: handle wrapped format
-			} else if (data.type === "question") {
-				setSuggestions([]);
+			if (data.type === "question") {
+				setImprovedPrompt(null);
 				setQuestionData(data.content);
 				setCurrentQuestion((prev) => prev + 1);
 			} else if (data.type === "improvedPrompt") {
 				setQuestionData(null);
 				setImprovedPrompt(data.content.improvedPrompt);
 			} else {
-				throw new Error("Received invalid data structure from API: " + JSON.stringify(data).substring(0, 200));
+				throw new Error("Received invalid data structure from API");
 			}
 		} catch (e: any) {
 			if (e.errorType && e.errorType === "limit_reached") {
@@ -372,7 +344,7 @@ function App() {
 				setQuestionData(data.content);
 				setCurrentQuestion((prev) => prev - 1);
 			} else {
-				throw new Error("Received invalid data structure from API: " + JSON.stringify(data).substring(0, 200));
+				throw new Error("Received invalid data structure from API");
 			}
 		} catch (e: any) {
 			setError({ type: "general", text: e.message?.toString() || e.toString() });
@@ -385,9 +357,6 @@ function App() {
 		setQuestionData(null);
 		setConversationId(null);
 		setError(null);
-		setSuggestions([]);
-		setDynamics(null);
-		setSelectedSuggestionIndex(0);
 		setLoading(false);
 		setHasRequestedGuidedRefinement(false);
 		setScreenWithHistory("welcome");
@@ -448,25 +417,16 @@ function App() {
 			setOriginalPrompt(prompt);
 
 			const data = await sendMessageToBackground("FETCH_QUICK_IMPROVE", { prompt });
-			if (plan !== "pro" && typeof data.remaining !== "undefined") {
-				setRemainingPrompts(data.remaining);
+			if (plan !== "pro") {
+				setRemainingPrompts(data.remainingPrompts);
 			}
 
-			setQuestionData(null);
-			if (data.suggestions) {
-				// New TextCoach format: multiple suggestions
-				setSuggestions(data.suggestions);
-				setDynamics(data.dynamics || null);
-				const recIdx = data.suggestions.findIndex((s: any) => s.recommended);
-				setSelectedSuggestionIndex(recIdx >= 0 ? recIdx : 0);
-				setImprovedPrompt(data.suggestions[recIdx >= 0 ? recIdx : 0]?.text || '');
-				setScreenWithHistory("result");
-			} else if (data.type === "improvedPrompt") {
-				// Fallback: old format
+			if (data.type === "improvedPrompt") {
+				setQuestionData(null);
 				setImprovedPrompt(data.content.improvedPrompt);
 				setScreenWithHistory("result");
 			} else {
-				throw new Error("Received invalid data structure from API: " + JSON.stringify(data).substring(0, 200));
+				throw new Error("Received invalid data structure from API");
 			}
 		} catch (e: any) {
 			if (e.errorType && e.errorType === "limit_reached") {
@@ -498,13 +458,6 @@ function App() {
 					onImprovePrompt={handleImprovePrompt}
 					upgradePlan={upgradePlan}
 					improvedPrompt={improvedPrompt}
-					suggestions={suggestions}
-					dynamics={dynamics}
-					selectedSuggestionIndex={selectedSuggestionIndex}
-					onSelectSuggestion={(idx: number) => {
-						setSelectedSuggestionIndex(idx);
-						setImprovedPrompt(suggestions[idx]?.text || '');
-					}}
 					plan={plan}
 					gotPlan={gotPlan}
 					goBack={goBack}

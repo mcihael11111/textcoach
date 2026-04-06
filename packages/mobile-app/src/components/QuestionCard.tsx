@@ -7,6 +7,8 @@ import { FreeText } from './questions/FreeText';
 import { Rating } from './questions/Rating';
 import { Scale } from './questions/Scale';
 import { ToneAndVoice } from './questions/ToneAndVoice';
+import { MinMax } from './questions/MinMax';
+import { StructureAndFormatting } from './questions/StructureAndFormatting';
 
 interface Props {
   question: {
@@ -40,6 +42,10 @@ export function QuestionCard({ question, value, onChange }: Props) {
       return <Scale value={value ?? question.min ?? 1} onChange={onChange} min={question.min ?? 1} max={question.max ?? 10} unit={question.unit} />;
     case 'toneAndVoice':
       return <ToneAndVoice options={question.options || []} selected={value} onChange={onChange} />;
+    case 'minMax':
+      return <MinMax value={value ?? { min: question.min ?? 1, max: question.max ?? 10 }} onChange={onChange} min={question.min ?? 1} max={question.max ?? 10} unit={question.unit} />;
+    case 'structureAndFormatting':
+      return <StructureAndFormatting options={question.options || []} selected={value} onChange={onChange} />;
     default:
       return <FreeText value={value || ''} onChange={onChange} />;
   }

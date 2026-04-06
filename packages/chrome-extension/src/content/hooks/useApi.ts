@@ -1,31 +1,8 @@
-// ─── API hook — wraps fetch with userId & config from background ──
+// ─── API hook — wraps shared API client with Chrome extension auth ──
 import { useCallback, useRef, useEffect } from 'react';
-import { apiFetch, ApiError } from '../services/api';
+import { createApiClient, ApiError, type ApiClient } from '@textcoach/shared';
 
-/** Shape of API responses */
-export interface SuggestionsResponse {
-  suggestions: string[];
-  dynamics?: string[];
-  remaining?: number;
-}
-
-export interface CoachStartResponse {
-  conversationId: string;
-  question: string;
-}
-
-export interface CoachAnswerResponse {
-  conversationId: string;
-  question?: string;
-  suggestions?: string[];
-  dynamics?: string[];
-  done: boolean;
-}
-
-export interface PlanResponse {
-  plan: string;
-  remaining: number;
-}
+export type { ApiError };
 
 function sendMessage<T = unknown>(
   type: string,
@@ -43,16 +20,22 @@ function sendMessage<T = unknown>(
 }
 
 export function useApi() {
-  const baseUrlRef = useRef<string>('');
+  const clientRef = useRef<ApiClient | null>(null);
 
   useEffect(() => {
     sendMessage<{ apiUrl: string }>('getConfig')
       .then(({ apiUrl }) => {
-        baseUrlRef.current = apiUrl;
+        clientRef.current = createApiClient({
+          baseUrl: apiUrl,
+          source: 'chrome-extension',
+        });
       })
-      .catch(() => {
-        baseUrlRef.current = '';
-      });
+      .catch(() => {});
+  }, []);
+
+  const getClient = useCallback((): ApiClient => {
+    if (!clientRef.current) throw new Error('API not initialized');
+    return clientRef.current;
   }, []);
 
   const getUserId = useCallback(async (): Promise<string> => {
@@ -63,89 +46,51 @@ export function useApi() {
 
   // ── Quick Suggest ───────────────────────────────────────────────
   const quickSuggest = useCallback(
-    async (
-      conversation: string,
-      platform?: string,
-    ): Promise<SuggestionsResponse> => {
+    async (conversation: string, platform?: string) => {
       const userId = await getUserId();
-      return apiFetch<SuggestionsResponse>(
-        `${baseUrlRef.current}/quick-suggest`,
-        {
-          method: 'POST',
-          body: { userId, conversation, platform },
-        },
-      );
+      return getClient().quickSuggest({ conversation, userId, platform });
     },
-    [getUserId],
+    [getUserId, getClient],
   );
 
   // ── Coach Mode: start ──────────────────────────────────────────
   const startCoach = useCallback(
-    async (
-      conversation: string,
-      platform?: string,
-    ): Promise<CoachStartResponse> => {
+    async (conversation: string, platform?: string) => {
       const userId = await getUserId();
-      return apiFetch<CoachStartResponse>(
-        `${baseUrlRef.current}/coach`,
-        {
-          method: 'POST',
-          body: { userId, conversation, platform },
-        },
-      );
+      return getClient().startCoach({ conversation, userId, platform });
     },
-    [getUserId],
+    [getUserId, getClient],
   );
 
   // ── Coach Mode: submit answer ──────────────────────────────────
   const submitAnswer = useCallback(
-    async (
-      conversationId: string,
-      answer: string,
-    ): Promise<CoachAnswerResponse> => {
+    async (conversationId: string, answer: string) => {
       const userId = await getUserId();
-      return apiFetch<CoachAnswerResponse>(
-        `${baseUrlRef.current}/answer`,
-        {
-          method: 'POST',
-          body: { userId, conversationId, answer },
-        },
-      );
+      return getClient().submitAnswer({ conversationId, answer, userId });
     },
-    [getUserId],
+    [getUserId, getClient],
   );
 
   // ── Coach Mode: undo answer ────────────────────────────────────
   const undoAnswer = useCallback(
-    async (conversationId: string): Promise<CoachAnswerResponse> => {
-      const userId = await getUserId();
-      return apiFetch<CoachAnswerResponse>(
-        `${baseUrlRef.current}/undo-answer`,
-        {
-          method: 'POST',
-          body: { userId, conversationId },
-        },
-      );
+    async (conversationId: string) => {
+      return getClient().undoAnswer({ conversationId });
     },
-    [getUserId],
+    [getClient],
   );
 
   // ── Remaining suggestions ─────────────────────────────────────
   const getRemaining = useCallback(async (): Promise<number> => {
     const userId = await getUserId();
-    const res = await apiFetch<{ remaining: number }>(
-      `${baseUrlRef.current}/remaining-prompts?userId=${encodeURIComponent(userId)}`,
-    );
-    return res.remaining;
-  }, [getUserId]);
+    const res = await getClient().getRemaining(userId);
+    return res.remaining ?? 0;
+  }, [getUserId, getClient]);
 
   // ── Current plan ───────────────────────────────────────────────
-  const getPlan = useCallback(async (): Promise<PlanResponse> => {
+  const getPlan = useCallback(async () => {
     const userId = await getUserId();
-    return apiFetch<PlanResponse>(
-      `${baseUrlRef.current}/remaining-prompts/plan?userId=${encodeURIComponent(userId)}`,
-    );
-  }, [getUserId]);
+    return getClient().getPlan(userId);
+  }, [getUserId, getClient]);
 
   return {
     quickSuggest,
@@ -156,5 +101,3 @@ export function useApi() {
     getPlan,
   };
 }
-
-export { ApiError };

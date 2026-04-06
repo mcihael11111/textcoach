@@ -14,6 +14,10 @@ import answerRouter from './routes/answer.js';
 import undoAnswerRouter from './routes/undoAnswer.js';
 import usageRouter from './routes/usage.js';
 import apiKeysRouter from './routes/apiKeys.js';
+// Legacy Prompt GPT routes
+import quickImproveRouter from './routes/quickImprove.js';
+import guidedRefinementRouter from './routes/guidedRefinement.js';
+import legacyUsageRouter from './routes/legacyUsage.js';
 
 export function createApp() {
   const app = express();
@@ -34,7 +38,7 @@ export function createApp() {
   // Request logging
   app.use(requestLog);
 
-  // API routes
+  // TextCoach API routes
   app.use('/quick-suggest', quickSuggestRouter);
   app.use('/coach', coachRouter);
   app.use('/answer', answerRouter);
@@ -42,6 +46,11 @@ export function createApp() {
   // Usage routes: GET /remaining-prompts and GET /remaining-prompts/plan
   app.use('/remaining-prompts', usageRouter);
   app.use('/api-keys', apiKeysRouter);
+
+  // Legacy Prompt GPT routes (served by same backend)
+  app.use('/quickImprove', quickImproveRouter);
+  app.use('/guidedRefinement', guidedRefinementRouter);
+  app.use('/get-plan', legacyUsageRouter);
 
   // Error handler
   app.use(errorHandler);

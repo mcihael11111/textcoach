@@ -135,11 +135,11 @@ async function handleFetchInitialQuestion(sendResponse, prompt) {
 	try {
 		const { userId } = await chrome.storage.local.get("userId");
 		if (!userId) return;
-		const response = await fetch(`${API_URL}/coach`, {
+		const response = await fetch(`${API_URL}/guidedRefinement`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
-				conversation: prompt,
+				prompt,
 				userId,
 			}),
 		});
@@ -222,11 +222,11 @@ async function handleFetchQuickImprove(sendResponse, prompt) {
 	try {
 		const { userId } = await chrome.storage.local.get("userId");
 		if (!userId) return;
-		const response = await fetch(`${API_URL}/quick-suggest`, {
+		const response = await fetch(`${API_URL}/quickImprove`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
-				conversation: prompt,
+				prompt,
 				userId,
 			}),
 		});
@@ -282,7 +282,7 @@ async function handleGetPlan(sendResponse) {
 	try {
 		const { userId } = await chrome.storage.local.get("userId");
 		if (!userId) return;
-		const response = await fetch(`${API_URL}/remaining-prompts/plan?userId=${userId}`, {
+		const response = await fetch(`${API_URL}/get-plan?userId=${userId}`, {
 			method: "GET",
 			headers: {
 				"Content-Type": "application/json",

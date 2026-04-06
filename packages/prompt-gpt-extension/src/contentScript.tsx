@@ -378,7 +378,7 @@ function injectButtonAndApp() {
 		// Create hint div
 		const hintDiv = document.createElement("div");
 		hintDiv.id = "prompt-gpt-hint";
-		hintDiv.textContent = "Click to coach your reply";
+		hintDiv.textContent = "Click to refine your prompt";
 		hintDiv.style.display = "none"; // Hidden by default
 		
 		// Create and style button

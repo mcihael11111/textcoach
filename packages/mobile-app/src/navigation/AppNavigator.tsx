@@ -23,22 +23,16 @@ function HomeStackScreen() {
   );
 }
 
-function SettingsStackScreen({ onSignOut }: { onSignOut: () => void }) {
+function SettingsStackScreen() {
   return (
     <SettingsStack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-      <SettingsStack.Screen name="SettingsMain">
-        {(props) => <SettingsScreen {...props} onSignOut={onSignOut} />}
-      </SettingsStack.Screen>
+      <SettingsStack.Screen name="SettingsMain" component={SettingsScreen} />
       <SettingsStack.Screen name="Upgrade" component={UpgradeScreen} />
     </SettingsStack.Navigator>
   );
 }
 
-interface Props {
-  onSignOut: () => void;
-}
-
-export function AppNavigator({ onSignOut }: Props) {
+export function AppNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -57,12 +51,11 @@ export function AppNavigator({ onSignOut }: Props) {
       />
       <Tab.Screen
         name="Settings"
+        component={SettingsStackScreen}
         options={{
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>⚙</Text>,
         }}
-      >
-        {() => <SettingsStackScreen onSignOut={onSignOut} />}
-      </Tab.Screen>
+      />
     </Tab.Navigator>
   );
 }

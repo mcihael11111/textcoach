@@ -91,7 +91,7 @@ const ModalHeader = ({ plan }: { plan: string }) => {
 		<header className="modal-header">
 			<div className="logo">
 				<Logo />
-				<h1 id="modal-title">TextCoach</h1>
+				<h1 id="modal-title">Prompt GPT</h1>
 				{plan !== 'free' && (
 					<button className="plan-badge" onClick={openStripe}>
 						{plan.charAt(0).toUpperCase() + plan.slice(1)}

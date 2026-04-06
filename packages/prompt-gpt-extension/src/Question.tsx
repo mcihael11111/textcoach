@@ -31,7 +31,10 @@ const Question = ({ questionData, currentQuestion, handleAnswerSubmit, handleUnd
 			case "yesNo":
 			case "toneAndVoice":
 			case "structureAndFormatting":
-				return <SingleChoiceQuestion options={questionData.options} handleAnswerSubmit={handleAnswerSubmit} />;
+				const options = questionType === "yesNo" && (!questionData.options || questionData.options.length === 0)
+					? ["Yes", "No"]
+					: questionData.options;
+				return <SingleChoiceQuestion options={options} handleAnswerSubmit={handleAnswerSubmit} />;
 			case "multipleChoice":
 				return <MultipleChoiceQuestion options={questionData.options} handleAnswerSubmit={handleAnswerSubmit} />;
 			case "rating":

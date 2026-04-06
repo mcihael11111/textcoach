@@ -5,14 +5,22 @@
   "type": "module",
   "description": "TextCoach — AI-powered conversation coaching",
   "scripts": {
+    "dev": "pnpm run --parallel dev:backend dev:mobile dev:extension",
     "dev:backend": "pnpm --filter @textcoach/backend dev",
-    "build:backend": "pnpm --filter @textcoach/backend build",
-    "start:backend": "pnpm --filter @textcoach/backend start",
-    "build:extension": "pnpm --filter @textcoach/chrome-extension build",
+    "dev:mobile": "pnpm --filter @textcoach/mobile-app start",
     "dev:extension": "pnpm --filter @textcoach/chrome-extension dev",
+    "dev:prompt-gpt": "pnpm --filter @textcoach/prompt-gpt-extension build:dev",
+    "build": "pnpm run build:shared && pnpm run --parallel build:backend build:extension",
     "build:shared": "pnpm --filter @textcoach/shared build",
+    "build:backend": "pnpm --filter @textcoach/backend build",
+    "build:extension": "pnpm --filter @textcoach/chrome-extension build",
+    "build:prompt-gpt": "pnpm --filter @textcoach/prompt-gpt-extension build:prod",
+    "build:mobile:ios": "pnpm --filter @textcoach/mobile-app build:ios",
+    "build:mobile:android": "pnpm --filter @textcoach/mobile-app build:android",
+    "start:backend": "pnpm --filter @textcoach/backend start",
     "test": "pnpm -r test",
-    "test:backend": "pnpm --filter @textcoach/backend test"
+    "test:backend": "pnpm --filter @textcoach/backend test",
+    "typecheck": "pnpm -r --parallel run build"
   },
   "engines": {
     "node": ">=18.0.0"

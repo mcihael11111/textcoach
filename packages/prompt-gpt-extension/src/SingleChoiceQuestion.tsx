@@ -3,11 +3,12 @@ import { useState, useEffect, useRef } from "react";
 const SingleChoiceQuestion = ({ options, handleAnswerSubmit }) => {
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [customInput, setCustomInput] = useState("");
-	const [processedOptions, setProcessedOptions] = useState(options);
+	const [processedOptions, setProcessedOptions] = useState(options || []);
 	const [showNextButton, setShowNextButton] = useState(false);
 	const customInputRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
+		if (!options || options.length === 0) return;
 		// Replace 'Other' or 'other' with 'Other please specify'
 		const updatedOptions = options.map((option) => (option.toLowerCase() === "other" ? "Other please specify" : option));
 		setProcessedOptions(updatedOptions);

@@ -1,19 +1,33 @@
+/**
+ * Mobile theme — derived from @textcoach/shared design tokens.
+ * React Native requires numeric values, so we flatten and convert here.
+ * Change tokens in packages/shared/src/design-tokens/ to update everywhere.
+ */
+import {
+  colors as sharedColors,
+  typography as sharedTypography,
+  spacing as sharedSpacing,
+  radii as sharedRadii,
+} from '@textcoach/shared';
+
+// Flatten nested color structure for easy use in StyleSheet
 export const colors = {
-  primary: '#7616d0',
-  primaryHigh: '#a96ee2',
-  primaryMedium: '#cba9ee',
-  primaryLowest: '#ede3fa',
-  white: '#ffffff',
-  bgSubtle: '#fbf7ff',
-  textDark: '#1e293b',
-  textLight: '#323232',
-  textMuted: '#94a3b8',
-  success: '#22c55e',
-  warning: '#f59e0b',
-  error: '#ef4444',
-  info: '#3b82f6',
+  primary: sharedColors.primary.highest,
+  primaryHigh: sharedColors.primary.high,
+  primaryMedium: sharedColors.primary.medium,
+  primaryLowest: sharedColors.primary.lowest,
+  white: sharedColors.secondary.highest,
+  bgSubtle: sharedColors.secondary.high,
+  textDark: sharedColors.text.dark,
+  textLight: sharedColors.text.light,
+  textMuted: sharedColors.text.muted,
+  success: sharedColors.semantic.success,
+  warning: sharedColors.semantic.warning,
+  error: sharedColors.semantic.error,
+  info: sharedColors.semantic.info,
 };
 
+// Convert CSS px strings to numbers for React Native
 export const typography = {
   fontSizes: {
     xs: 11,
@@ -25,10 +39,10 @@ export const typography = {
     '2xl': 24,
   },
   fontWeights: {
-    regular: '400' as const,
-    medium: '500' as const,
-    semibold: '600' as const,
-    bold: '700' as const,
+    regular: sharedTypography.fontWeight.regular as '400',
+    medium: sharedTypography.fontWeight.medium as '500',
+    semibold: sharedTypography.fontWeight.semibold as '600',
+    bold: sharedTypography.fontWeight.bold as '700',
   },
 };
 
@@ -43,9 +57,9 @@ export const spacing = {
 };
 
 export const radii = {
-  sm: 8,
-  md: 12,
-  lg: 20,
-  pill: 24,
-  full: 9999,
+  sm: parseInt(sharedRadii.sm),
+  md: parseInt(sharedRadii.md),
+  lg: parseInt(sharedRadii.lg),
+  pill: parseInt(sharedRadii.pill),
+  full: parseInt(sharedRadii.full),
 };

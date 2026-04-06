@@ -7,7 +7,7 @@ export function requestLog(req: Request, res: Response, next: NextFunction) {
     supabase.from('request_log').insert({
       user_id: req.body?.userId || req.query?.userId || null,
       endpoint: req.path,
-      source: (req.headers['x-textcoach-source'] as string) || 'unknown',
+      source: (req.headers['x-textcoach-source'] as string) || (req.headers['x-prompt-gpt-source'] as string) || 'unknown',
       status_code: res.statusCode,
     }).then(() => {});
     return originalEnd.apply(res, args as any);

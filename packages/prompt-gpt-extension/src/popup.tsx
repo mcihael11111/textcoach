@@ -65,10 +65,10 @@ const Popup = () => {
 		<div>
 			<div className="menu-header">
 				<Logo />
-				<span>TextCoach</span>
+				<span>Prompt GPT</span>
 			</div>
 			<button className="menu-item" onClick={handleOpenPromptGPT}>
-				Open TextCoach
+				Open PromptGPT
 			</button>
 			{!isLoggedIn && (
 				<button className="menu-item" onClick={handleLogin}>

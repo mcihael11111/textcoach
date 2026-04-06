@@ -29,13 +29,9 @@ interface PromptGPTModalProps {
 	isManualMode?: boolean;
 	manualPrompt?: string;
 	onManualPromptChange?: (prompt: string) => void;
-	suggestions?: any[];
-	dynamics?: any;
-	selectedSuggestionIndex?: number;
-	onSelectSuggestion?: (idx: number) => void;
 }
 
-const PromptGPTModal: React.FC<PromptGPTModalProps> = ({ error, screen, questionData, currentQuestion, remainingPrompts, loading, handleAnswerSubmit, handleUndoAnswer, handleRetry, improvedPrompt, upgradePlan, onGuidedRefinement, onImprovePrompt, plan = "free", goBack, gotPlan = false, isManualMode = false, manualPrompt = "", onManualPromptChange = null, suggestions = [], dynamics = null, selectedSuggestionIndex = 0, onSelectSuggestion = null }) => {
+const PromptGPTModal: React.FC<PromptGPTModalProps> = ({ error, screen, questionData, currentQuestion, remainingPrompts, loading, handleAnswerSubmit, handleUndoAnswer, handleRetry, improvedPrompt, upgradePlan, onGuidedRefinement, onImprovePrompt, plan = "free", goBack, gotPlan = false, isManualMode = false, manualPrompt = "", onManualPromptChange = null }) => {
 	return (
 		<div className="modal-container" role="dialog" aria-labelledby="modal-title">
 			<ModalHeader plan={plan} />
@@ -53,7 +49,7 @@ const PromptGPTModal: React.FC<PromptGPTModalProps> = ({ error, screen, question
 				) : questionData ? (
 					<Question questionData={questionData} currentQuestion={currentQuestion} handleAnswerSubmit={handleAnswerSubmit} handleUndoAnswer={handleUndoAnswer} handleRetry={handleRetry} />
 				) : (
-					<Result promptText={improvedPrompt} onRetry={handleRetry} isManualMode={isManualMode} suggestions={suggestions} dynamics={dynamics} selectedSuggestionIndex={selectedSuggestionIndex} onSelectSuggestion={onSelectSuggestion} />
+					<Result promptText={improvedPrompt} onRetry={handleRetry} isManualMode={isManualMode} />
 				)}
 				{gotPlan && plan !== "pro" && (remainingPrompts >= 0) && screen !== "upgradePlan" && screen !== "noPromptsRemaining" && <ModalFooter remainingPrompts={remainingPrompts} showLine={!!improvedPrompt} upgradePlan={upgradePlan} screen={screen} currentQuestion={currentQuestion} />}
 			</div>

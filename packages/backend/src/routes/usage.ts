@@ -17,8 +17,10 @@ router.get('/', checkUserAccess(), async (req, res) => {
       .eq('user_id', userId)
       .single();
 
+    const value = user_usage?.prompts_remaining ?? null;
     res.json({
-      remaining: user_usage?.prompts_remaining ?? null,
+      remaining: value,
+      remainingPrompts: value, // Legacy field for Prompt GPT extension
     });
   } catch (err: any) {
     console.error('Error /remaining:', err);

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -10,12 +10,19 @@ import { useConversation } from '../hooks/useConversation';
 import { useOCR } from '../hooks/useOCR';
 import { PrivacyBadge } from '../components/PrivacyBadge';
 
-export function HomeScreen({ navigation }: any) {
+export function HomeScreen({ navigation, route }: any) {
   const [conversationText, setConversationText] = useState('');
+
+  // Handle shared text from share extension / deep link
+  useEffect(() => {
+    if (route?.params?.sharedText) {
+      setConversationText(route.params.sharedText);
+    }
+  }, [route?.params?.sharedText]);
   const { userId } = useAuth();
   const { loading, error, quickSuggest, startCoach } = useApi(userId);
   const { handleCoachStart } = useConversation();
-  const { pickAndExtract, processing } = useOCR();
+  const { pickAndExtract, processing, error: ocrError } = useOCR();
 
   async function handleQuickSuggest() {
     if (!conversationText.trim()) return;
@@ -23,8 +30,8 @@ export function HomeScreen({ navigation }: any) {
     try {
       const result = await quickSuggest(conversationText);
       navigation.navigate('Results', { results: result, conversationText });
-    } catch (e) {
-      // Error handled by useApi
+    } catch (e: any) {
+      Alert.alert('Error', e.message || 'Something went wrong');
     }
   }
 
@@ -35,8 +42,8 @@ export function HomeScreen({ navigation }: any) {
       const result = await startCoach(conversationText);
       handleCoachStart(result);
       navigation.navigate('Coach', { conversationId: result.conversationId, firstQuestion: { question: result.question, questionType: result.questionType, options: result.options, minTitle: result.minTitle, maxTitle: result.maxTitle, minSubtitle: result.minSubtitle, maxSubtitle: result.maxSubtitle, min: result.min, max: result.max, unit: result.unit }, conversationText });
-    } catch (e) {
-      // Error handled by useApi
+    } catch (e: any) {
+      Alert.alert('Error', e.message || 'Something went wrong');
     }
   }
 
@@ -79,6 +86,7 @@ export function HomeScreen({ navigation }: any) {
       <PrivacyBadge />
 
       {error && <Text style={styles.error}>{error}</Text>}
+      {ocrError && <Text style={styles.error}>{ocrError}</Text>}
 
       <View style={styles.buttons}>
         <TouchableOpacity

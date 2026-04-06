@@ -3,6 +3,8 @@ export interface ConversationMessage {
   content: string;
 }
 
+export type Product = 'textcoach' | 'prompt-gpt';
+
 export interface ConversationSession {
   originalConversation: string;
   messages: ConversationMessage[];
@@ -10,4 +12,5 @@ export interface ConversationSession {
   freeTextUsed: number;
   userId: string;
   platform?: string;
+  product?: Product;
 }
